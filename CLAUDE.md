@@ -54,6 +54,10 @@ Every PR description includes:
 - **Requirements:** the full requirement IDs covered, or "none" with a reason.
 - **Decisions needing review:** every choice not dictated by `SPEC.md` or `STYLE.md`.
 - **Verification:** each check, its command, and its status.
+- **Linked issues:** `Closes #N` for each issue the PR completes, so GitHub
+  links the issue and closes it when the PR merges. When an issue spans
+  several PRs, only the PR that finishes it says `Closes #N`; earlier ones say
+  `Part of #N`, which adds a reference to the issue without closing it.
 
 ## Reporting verification
 
