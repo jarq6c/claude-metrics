@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "example_package"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Example package for the Claude Code Python project template."
 readme = "README.md"
 authors = [
@@ -30,6 +30,12 @@ Homepage = "https://github.com/jarq6c/claude-metrics"
 Documentation = "https://jarq6c.github.io/claude-metrics"
 Repository = "https://github.com/jarq6c/claude-metrics"
 "Bug Tracker" = "https://github.com/jarq6c/claude-metrics/issues"
+
+[tool.hatch.version]
+# The version is written once, in the package itself. The pattern matches the
+# annotated assignment that STYLE.md requires.
+path = "src/example_package/__init__.py"
+pattern = '^__version__: str = "(?P<version>[^"]+)"'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/example_package"]
