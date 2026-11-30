@@ -136,9 +136,9 @@ records the exact versions in use.
 |---|---|
 | Environments and tasks | pixi, with packages from conda-forge |
 | Build backend | hatchling |
-| Formatting | black, line length 99 |
-| Import sorting | isort, with `profile = "black"` and line length 99 |
-| Linting | flake8, with flake8-bugbear, flake8-docstrings, and pep8-naming |
+| Formatting | black, line length 80 |
+| Import sorting | isort, with `profile = "black"` and line length 80 |
+| Linting | flake8, with flake8-bugbear, flake8-docstrings, and pep8-naming; Bugbear's B950 replaces E501, allowing lines up to 10% over 80 that black cannot shorten |
 | Type checking | mypy, strict mode |
 | Testing | pytest, with pytest-cov |
 | Documentation | Zensical, with mkdocstrings |

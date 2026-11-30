@@ -84,12 +84,12 @@ build = "python -m build && twine check dist/*"
 # ---------------------------------------------------------------------------
 
 [tool.black]
-line-length = 99
+line-length = 80
 target-version = ["py313"]
 
 [tool.isort]
 profile = "black"
-line_length = 99
+line_length = 80
 src_paths = ["src", "tests"]
 
 [tool.pytest.ini_options]
