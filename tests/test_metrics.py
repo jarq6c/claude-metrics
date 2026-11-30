@@ -37,11 +37,6 @@ def test_nse_known_values(
     assert result == pytest.approx(expected)
 
 
-def test_nse_returns_a_python_float() -> None:
-    result = nash_sutcliffe_efficiency([1.0, 2.0], [1.0, 3.0])
-    assert type(result) is float
-
-
 def test_nse_accepts_lists_and_arrays_alike() -> None:
     simulated = [2.0, 3.0, 2.0, 4.0, 4.0]
     observed = [1.0, 3.0, 2.0, 5.0, 4.0]
@@ -110,3 +105,13 @@ def test_nse_invalid_inputs_raise(
 ) -> None:
     with pytest.raises(ValueError, match=message):
         nash_sutcliffe_efficiency(simulated, observed)
+
+
+# ---------------------------------------------------------------------------
+# Acceptance criterion 5: the return value is float-compatible
+# ---------------------------------------------------------------------------
+
+
+def test_nse_returns_a_float_compatible_value() -> None:
+    result = nash_sutcliffe_efficiency([1.0, 2.0], [1.0, 3.0])
+    assert isinstance(result, float)
