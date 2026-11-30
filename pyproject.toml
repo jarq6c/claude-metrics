@@ -69,12 +69,16 @@ mypy = "*"
 pytest = "*"
 pytest-cov = "*"
 
+[tool.pixi.feature.docs.dependencies]
+zensical = "*"
+mkdocstrings-python = "*"
+
 [tool.pixi.feature.build.dependencies]
 python-build = "*"
 twine = "*"
 
 [tool.pixi.environments]
-default = { features = ["dev", "build"], solve-group = "default" }
+default = { features = ["dev", "docs", "build"], solve-group = "default" }
 
 [tool.pixi.tasks]
 format = "isort src tests && black src tests"
@@ -83,6 +87,7 @@ lint = "flake8 src tests"
 typecheck = "mypy"
 test = "pytest"
 check = { depends-on = ["format-check", "lint", "typecheck", "test"] }
+docs = "zensical build --strict --clean"
 build = "python -m build && twine check dist/*"
 
 # ---------------------------------------------------------------------------

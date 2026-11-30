@@ -30,3 +30,8 @@ jobs:
       # Format check, lint, type check, and tests, as defined in STYLE.md.
       - name: Check
         run: pixi run check
+
+      # Builds the documentation in strict mode, so warnings fail the run.
+      # Publishing happens in docs.yml, only from main.
+      - name: Build docs
+        run: pixi run docs
