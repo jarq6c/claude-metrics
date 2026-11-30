@@ -1,23 +1,52 @@
 # claude-metrics
 
+[![CI](https://github.com/jarq6c/claude-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/jarq6c/claude-metrics/actions/workflows/ci.yml)
+[![Docs](https://github.com/jarq6c/claude-metrics/actions/workflows/docs.yml/badge.svg)](https://jarq6c.github.io/claude-metrics/)
+
 A template for Python projects developed with [Claude Code](https://code.claude.com/docs).
 It sets up a review-gated workflow: Claude proposes each change, the developer
 reviews it on GitHub, and nothing moves forward without approval.
 
-> **Status:** work in progress. An example package (`pyproject.toml`, pixi
-> environment, source module, and tests) is still to come. Once it is in place,
-> this repository will be marked as a GitHub template, and this README will be
-> updated with setup and usage commands.
+The template ships with a small working example, `example_package`, which
+computes the Nash-Sutcliffe efficiency of simulated streamflow. It shows one
+requirement carried from `SPEC.md` through code, tests, CI, and published
+documentation: <https://jarq6c.github.io/claude-metrics/>.
 
 ## What's included
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `CLAUDE.md` | How Claude works: the general development workflow, review gates, Git branching, pull request contents, and what needs approval. Claude Code loads it in every session. |
+| `CLAUDE.md` | How Claude works: the development workflow, review gates, Git branching, pull request contents, and what needs approval. Claude Code loads it in every session. |
 | `STYLE.md` | Style, standards, and coding conventions for Python code, tests, tooling, and documentation. |
-| `SPEC.md` | The project's requirements, with IDs such as `REQ-001-NSE`, public interfaces, and checkable acceptance criteria. It ships with the example package's requirements, which a new project replaces. |
-| `.claude/settings.json` | Claude Code permission rules, and a hook that loads `HANDOFF.md` at the start of each session. |
-| `.gitignore` | Standard Python ignores, plus the local `HANDOFF.md`. |
+| `SPEC.md` | The project's requirements, with IDs such as `REQ-001-NSE`, public interfaces, and checkable acceptance criteria. |
+| `.claude/settings.json` | Claude Code permission rules and hooks (see below). |
+| `pyproject.toml` | Package metadata, the pixi environments and tasks, and tool settings. |
+| `pixi.lock` | Exact versions of every package in the development environment. |
+| `src/example_package/` | The example package. |
+| `tests/` | Tests for the example package, mapped to the acceptance criteria in `SPEC.md`. |
+| `mkdocs.yml`, `docs/` | The documentation site, built with Zensical. API pages come from docstrings. |
+| `.github/workflows/` | `ci.yml` runs the checks and builds the docs on every pull request. `docs.yml` publishes the docs to GitHub Pages from `main`. |
+| `.flake8`, `.gitattributes`, `.gitignore` | Linter settings, lock file handling, and ignored files, including the local `HANDOFF.md`. |
+
+## Getting started
+
+Install [pixi](https://pixi.sh), then, from the repository:
+
+```bash
+pixi install
+```
+
+```bash
+pixi run check
+```
+
+`pixi run check` runs the format check, lint, type check, and tests. Other tasks:
+
+| Task | Runs |
+|---|---|
+| `pixi run format` | isort, then black, on `src` and `tests` |
+| `pixi run docs` | Builds the documentation site into `site/`, failing on warnings |
+| `pixi run build` | Builds the package and checks it with `twine` |
 
 ## How the workflow works
 
@@ -36,26 +65,43 @@ Between sessions, Claude keeps notes in `HANDOFF.md`, a local file that is
 never committed. It records the current state, the next action, blockers, and
 open questions.
 
-## Permissions
+## Claude Code settings
 
-`.claude/settings.json` lets Claude run read-only Git commands, commit, run
-pixi tasks, and delete individual files or empty folders without prompting.
-Claude asks before pushing or adding dependencies. Force pushes, recursive
-deletes, `pip`, `uv`, and reading `.env` files are blocked. The rules match
-command text, so they reduce mistakes rather than guarantee against them.
+**Permissions.** `.claude/settings.json` lets Claude run read-only Git
+commands, commit, run pixi tasks, and delete individual files or empty folders
+without prompting. Claude asks before pushing or adding dependencies. Force
+pushes, recursive deletes, `pip`, `uv`, and reading `.env` files are blocked.
+The rules match command text, so they reduce mistakes rather than guarantee
+against them.
+
+**Hooks.**
+- At the start of each session, the contents of `HANDOFF.md` are loaded into
+  Claude's context.
+- After each file Claude edits or writes, `pixi run format` runs, so code
+  always matches `STYLE.md` and pull requests never contain formatting-only
+  changes.
 
 ## Using this template
 
-Until the example package is added, copy these files into a new repository by
-hand:
+1. Click **Use this template** on GitHub to create a new repository.
+2. Rename the example package for your project. Rename
+   `src/example_package/`, then replace every remaining mention, which you can
+   find with:
 
-1. Copy `CLAUDE.md`, `STYLE.md`, `SPEC.md`, `.claude/settings.json`, and
-   `.gitignore`.
-2. Replace the example requirements in `SPEC.md` with your project's, and set
+   ```bash
+   git grep -n example_package
+   ```
+
+   Also update `authors` and `[project.urls]` in `pyproject.toml`, and
+   `site_url` and `repo_url` in `mkdocs.yml`, which point at this repository.
+3. Replace the example requirements in `SPEC.md` with your project's, and set
    its `Status` line as appropriate to `alpha`, `beta`, `candidate`, or
    `release`.
-3. Adjust `STYLE.md` if your project uses different conventions.
-4. Start a Claude Code session in the repository and describe the first change.
+4. Adjust `STYLE.md` if your project uses different conventions.
+5. To publish documentation, set **Settings → Pages → Source** to
+   **GitHub Actions**.
+6. Run `pixi install`, then start a Claude Code session and describe the first
+   change.
 
 ## License
 
