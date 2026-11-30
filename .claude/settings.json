@@ -55,6 +55,18 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && PATH=\"$HOME/.pixi/bin:$PATH\" pixi run format",
+            "timeout": 60
+          }
+        ]
+      }
     ]
   }
 }
