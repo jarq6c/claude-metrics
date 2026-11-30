@@ -72,7 +72,9 @@ adds public code, and acceptance criteria.
     `nash_sutcliffe_efficiency(simulated: ArrayLike, observed: ArrayLike) -> float`
   - Inputs: `simulated` and `observed`, array-like series of streamflow in
     the same unit, of any flow unit.
-  - Returns: the NSE, a dimensionless float from negative infinity to 1.
+  - Returns: the NSE, a dimensionless value from negative infinity to 1.
+    The value is float-compatible: an instance of Python's `float`, such
+    as `float` itself or `numpy.float64`.
   - Raises `ValueError` if either input is not one-dimensional, the lengths
     differ, the inputs are empty, any value is not finite, or the
     observations are constant.
@@ -81,6 +83,7 @@ adds public code, and acceptance criteria.
   - A simulation equal to the observed mean returns 0.0.
   - Constant observations raise `ValueError`.
   - Each invalid input listed under Raises produces `ValueError`.
+  - The return value is an instance of Python's `float`.
 
 ## Constraints
 
