@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only access is enough to check out and test the code.
+permissions:
+  contents: read
+
+# A new push to the same branch or PR cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # Installs pixi and the default environment from pixi.lock. `locked`
+      # fails the run if pixi.lock is out of date with pyproject.toml.
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          cache: true
+          locked: true
+
+      # Format check, lint, type check, and tests, as defined in STYLE.md.
+      - name: Check
+        run: pixi run check
