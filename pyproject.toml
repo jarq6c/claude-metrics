@@ -26,10 +26,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/jarq6c/claude-metrics"
-Documentation = "https://jarq6c.github.io/claude-metrics"
-Repository = "https://github.com/jarq6c/claude-metrics"
-"Bug Tracker" = "https://github.com/jarq6c/claude-metrics/issues"
+Homepage = "https://github.com/jarq6c/claude-python-template"
+Documentation = "https://jarq6c.github.io/claude-python-template"
+Repository = "https://github.com/jarq6c/claude-python-template"
+"Bug Tracker" = "https://github.com/jarq6c/claude-python-template/issues"
 
 [tool.hatch.version]
 # The version is written once, in the package itself. The pattern matches the

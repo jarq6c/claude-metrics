@@ -1,7 +1,7 @@
-# claude-metrics
+# claude-python-template
 
-[![CI](https://github.com/jarq6c/claude-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/jarq6c/claude-metrics/actions/workflows/ci.yml)
-[![Docs](https://github.com/jarq6c/claude-metrics/actions/workflows/docs.yml/badge.svg)](https://jarq6c.github.io/claude-metrics/)
+[![CI](https://github.com/jarq6c/claude-python-template/actions/workflows/ci.yml/badge.svg)](https://github.com/jarq6c/claude-python-template/actions/workflows/ci.yml)
+[![Docs](https://github.com/jarq6c/claude-python-template/actions/workflows/docs.yml/badge.svg)](https://jarq6c.github.io/claude-python-template/)
 
 A template for Python projects developed with [Claude Code](https://code.claude.com/docs).
 It sets up a review-gated workflow: Claude proposes each change, the developer
@@ -10,7 +10,7 @@ reviews it on GitHub, and nothing moves forward without approval.
 The template ships with a small working example, `example_package`, which
 computes the Nash-Sutcliffe efficiency of simulated streamflow. It shows one
 requirement carried from `SPEC.md` through code, tests, CI, and published
-documentation: <https://jarq6c.github.io/claude-metrics/>.
+documentation: <https://jarq6c.github.io/claude-python-template/>.
 
 ## What's included
 
