@@ -67,16 +67,34 @@ open questions.
 
 ## Claude Code settings
 
-**Permissions.** `.claude/settings.json` lets Claude run read-only Git
-commands, commit, and run the pixi tasks listed above without prompting. Other
-commands through `pixi run` are not pre-approved. Claude asks before pushing,
-adding dependencies, or deleting, moving, or renaming files (`rm`, `rmdir`,
-`unlink`, `mv`, `git rm`, `git mv`). Claude is told to group each set of
-deletions or moves into one command and say why, so you approve them once.
-Force pushes, recursive deletes, staging ignored files with `git add -f`,
-skipping Git hooks, `pip`, `uv`, and reading `.env` files are blocked.
-The rules match command text, so they reduce mistakes rather than guarantee
-against them.
+**Permissions.** By default, Claude asks before every shell command and every
+file edit. Reading and searching files does not prompt. `.claude/settings.json`
+pre-approves nothing. Its only rules are a short `deny` list that blocks force
+pushes, `git reset --hard`, recursive deletes, `pip`, `uv`, and reading `.env`
+files. The deny rules match command text, so they are a backstop, not a
+guarantee: the prompt is the main protection.
+
+**Changing the defaults for yourself.** To stop prompts for commands you
+trust, add your own rules to `.claude/settings.local.json`. This file is
+ignored by Git, so your choices stay on your machine. Choosing **Yes, don't
+ask again** at a prompt saves a rule there for you, or you can create the file
+yourself:
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(pixi run check)"
+    ]
+  }
+}
+```
+
+Allow exact commands rather than broad patterns: `Bash(pixi run *)`, for
+example, would approve any command that pixi can run. Your local rules add to
+the project's rules, and the project's `deny` rules still apply.
 
 **Secret files.** Only `.env` and `.env.*` at the repository root are blocked
 from reading. If your project keeps other secrets, such as `.env` files in
