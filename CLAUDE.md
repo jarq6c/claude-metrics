@@ -90,6 +90,11 @@ Get the user's approval before you:
 - change the cloud environment or its network access;
 - take any action outside the repository that the current task does not already call for.
 
+Deleting, moving, or renaming a file always prompts. Before you do, say in one
+line which files and why. Group all of a change's deletions or moves into one
+command, and use `git rm` or `git mv` for tracked files, so the user approves
+once and the change shows in the diff.
+
 ## HANDOFF.md
 
 `HANDOFF.md` is a local, untracked file (ignored in `.gitignore`) that records

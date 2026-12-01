@@ -68,11 +68,20 @@ open questions.
 ## Claude Code settings
 
 **Permissions.** `.claude/settings.json` lets Claude run read-only Git
-commands, commit, run pixi tasks, and delete individual files or empty folders
-without prompting. Claude asks before pushing or adding dependencies. Force
-pushes, recursive deletes, `pip`, `uv`, and reading `.env` files are blocked.
+commands, commit, and run the pixi tasks listed above without prompting. Other
+commands through `pixi run` are not pre-approved. Claude asks before pushing,
+adding dependencies, or deleting, moving, or renaming files (`rm`, `rmdir`,
+`unlink`, `mv`, `git rm`, `git mv`). Claude is told to group each set of
+deletions or moves into one command and say why, so you approve them once.
+Force pushes, recursive deletes, staging ignored files with `git add -f`,
+skipping Git hooks, `pip`, `uv`, and reading `.env` files are blocked.
 The rules match command text, so they reduce mistakes rather than guarantee
 against them.
+
+**Secret files.** Only `.env` and `.env.*` at the repository root are blocked
+from reading. If your project keeps other secrets, such as `.env` files in
+subfolders, private keys, or `~/.pypirc`, add matching `Read` rules to `deny`,
+for example `"Read(./**/.env)"` or `"Read(./**/*.pem)"`.
 
 **Hooks.**
 - At the start of each session, the contents of `HANDOFF.md` are loaded into
