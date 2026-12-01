@@ -221,3 +221,6 @@ __marimo__/
 
 # Local Claude Code handoff notes (see CLAUDE.md)
 /HANDOFF.md
+
+# Personal Claude Code settings that override the project defaults
+.claude/settings.local.json
