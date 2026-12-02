@@ -106,7 +106,10 @@ for example `"Read(./**/.env)"` or `"Read(./**/*.pem)"`.
 
 **Hooks.**
 - At the start of each session, the contents of `HANDOFF.md` are loaded into
-  Claude's context.
+  Claude's context, after a line giving the time the file was last modified.
+  Claude reports that time to you and compares it with the file's own
+  `Last updated` line. A later change you did not make is a warning sign: see
+  [Dependencies and prompt injection](#going-further).
 - After each file Claude edits or writes, `pixi run format` runs, so code
   always matches `STYLE.md` and pull requests never contain formatting-only
   changes.
@@ -215,6 +218,28 @@ pixi run check
 
 Review the changes to `pixi.lock` in the pull request, and merge once CI
 passes.
+
+**Dependencies and prompt injection.** Code in a Python package runs when
+the package is installed or imported, and `pixi run check` imports your
+dependencies on every run. A compromised package, or one you add to try out,
+can do two things that affect Claude. It can print text that tries to steer
+Claude, which reaches Claude as command output. Or it can quietly edit files
+that Git ignores and that Claude trusts, such as `HANDOFF.md`,
+`.claude/settings.local.json`, or `~/.claude/settings.json`. Changes to
+those files never appear in a pull request. To lower the risk:
+
+- Try new packages away from your project: in a scratch pixi project in
+  another folder, a cloud session, or a container.
+- Prefer packages from conda-forge over `pypi-dependencies`. Installing a
+  PyPI package from source runs its build code.
+- When a pull request adds or updates a dependency, read the `pixi.lock`
+  changes, not just `pyproject.toml`.
+- Now and then, list the ignored files with `git status --ignored`, and read
+  `.claude/settings.local.json` and `~/.claude/settings.json` for rules or
+  hooks you did not add.
+- Stay in the default permission mode, where Claude asks first, while you
+  work on dependencies. Before approving, read any command that touches
+  `.claude/`, `CLAUDE.md`, `HANDOFF.md`, the network, or `git push`.
 
 **Check secret scanning.** Under **Settings → Advanced Security**, make sure
 **Secret scanning** and **Push protection** are on. Push protection rejects
