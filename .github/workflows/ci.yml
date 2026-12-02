@@ -18,7 +18,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # Don't keep the job's token in .git/config; no later step needs it.
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       # Installs pixi and the default environment from pixi.lock. `locked`
       # fails the run if pixi.lock is out of date with pyproject.toml.
