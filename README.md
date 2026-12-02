@@ -26,6 +26,9 @@ documentation: <https://jarq6c.github.io/claude-python-template/>.
 | `tests/` | Tests for the example package, mapped to the acceptance criteria in `SPEC.md`. |
 | `mkdocs.yml`, `docs/` | The documentation site, built with Zensical. API pages come from docstrings. |
 | `.github/workflows/` | `ci.yml` runs the checks and builds the docs on every pull request. `docs.yml` publishes the docs to GitHub Pages from `main`. |
+| `.github/rulesets/protect-main.json` | A branch ruleset for `main` that you import once (see [Protecting `main`](#protecting-main)). |
+| `.github/CODEOWNERS` | A commented-out template for assigning reviewers to files (see [Going further](#going-further)). |
+| `SECURITY.md` | How to report a vulnerability privately. |
 | `.flake8`, `.gitattributes`, `.gitignore` | Linter settings, lock file handling, and ignored files, including the local `HANDOFF.md`. |
 
 ## Getting started
@@ -127,8 +130,96 @@ for example `"Read(./**/.env)"` or `"Read(./**/*.pem)"`.
 4. Adjust `STYLE.md` if your project uses different conventions.
 5. To publish documentation, set **Settings → Pages → Source** to
    **GitHub Actions**.
-6. Run `pixi install`, then start a Claude Code session and describe the first
+6. Protect `main` by importing the ruleset, as described in
+   [Protecting `main`](#protecting-main).
+7. Under **Settings → Advanced Security** (called **Code security** on some
+   accounts), turn on **Dependabot alerts**, **Dependabot security updates**,
+   and **Private vulnerability reporting**. `SECURITY.md` points reporters to
+   the last one.
+8. Run `pixi install`, then start a Claude Code session and describe the first
    change.
+
+## Protecting `main`
+
+Repositories created from a template do not copy its branch rules, so set
+them up once in each new repository:
+
+1. Open **Settings → Rules → Rulesets**.
+2. Choose **New ruleset → Import a ruleset**, and select
+   `.github/rulesets/protect-main.json` from your copy of this repository.
+3. Review the rules and choose **Create**.
+
+The ruleset applies to the default branch. It:
+
+- requires every change to arrive through a pull request;
+- requires the `check` job in `ci.yml` to pass before merging;
+- requires 0 approvals, so a solo developer can merge their own pull
+  requests without bypassing the rules;
+- blocks deleting the branch and force pushing to it.
+
+The `check` status appears after CI has run once. If the import cannot find
+it, run CI on a pull request first, then add it under **Require status
+checks to pass**.
+
+**Working with a team.** Raise **Required approvals** to 1 or more, so every
+change gets a second reader. Then consider **Dismiss stale pull request
+approvals when new commits are pushed**, so an approval covers the final
+code, and **Require review from Code Owners** (see below).
+
+## Going further
+
+The template leaves these practices off by default, because each adds setup
+or extra pull requests. Consider them as your project grows.
+
+**Assign code owners.** `.github/CODEOWNERS` lists who reviews which files.
+Every line ships commented out. Uncomment the lines you want and replace
+`@your-username` with your GitHub username or team. GitHub then requests a
+review from the owners whenever a pull request changes their files. The most
+useful entries cover the files that control what runs automatically:
+`.claude/`, `.github/`, `pyproject.toml`, and `pixi.lock`. To make that
+review required, turn on **Require review from Code Owners** in the ruleset.
+Leave it off if you work alone: you cannot approve your own pull requests, so
+it would block every merge.
+
+**Pin GitHub Actions to commit SHAs.** The workflows refer to actions by
+version tag, such as `actions/checkout@v7.0.1`. A tag can be moved to
+different code after you start using it; a full commit SHA cannot. To pin,
+replace each tag with its commit SHA and keep the tag in a comment, for
+example `actions/checkout@<sha> # v7.0.1`. Then add a
+`.github/dependabot.yml` that updates the `github-actions` ecosystem, so
+Dependabot opens pull requests when new versions come out:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+```
+
+**Keep dependencies current.** `pixi.lock` keeps every package at the
+version it was locked at, including any with known security problems. About
+once a month, update it in its own pull request:
+
+```bash
+pixi update
+```
+
+```bash
+pixi run check
+```
+
+Review the changes to `pixi.lock` in the pull request, and merge once CI
+passes.
+
+**Check secret scanning.** Under **Settings → Advanced Security**, make sure
+**Secret scanning** and **Push protection** are on. Push protection rejects
+a push that contains a known kind of secret, such as an API key, before it
+reaches GitHub.
 
 ## License
 
