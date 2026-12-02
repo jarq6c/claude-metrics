@@ -33,7 +33,18 @@ documentation: <https://jarq6c.github.io/claude-python-template/>.
 
 ## Getting started
 
-Install [pixi](https://pixi.sh), then, from the repository:
+This template is intended for Linux. The development environment is locked
+for `linux-64` only.
+
+Install [pixi](https://pixi.sh), then open a new terminal and check that it
+is found:
+
+```bash
+pixi --version
+```
+
+If the command is not found, see [Troubleshooting](#troubleshooting). Then,
+from the repository:
 
 ```bash
 pixi install
@@ -66,7 +77,10 @@ pixi run check
 
 Between sessions, Claude keeps notes in `HANDOFF.md`, a local file that is
 never committed. It records the current state, the next action, blockers, and
-open questions.
+open questions. A new session in Claude Code on the web starts from a fresh
+copy of the repository, so it does not have the notes from earlier sessions
+(resuming the same session keeps them). There, the issues and pull requests
+are the lasting record: start by naming the open issue or pull request.
 
 ## Claude Code settings
 
@@ -116,31 +130,111 @@ for example `"Read(./**/.env)"` or `"Read(./**/*.pem)"`.
 
 ## Using this template
 
-1. Click **Use this template** on GitHub to create a new repository.
-2. Rename the example package for your project. Rename
-   `src/example_package/`, then replace every remaining mention, which you can
-   find with:
-
-   ```bash
-   git grep -n example_package
-   ```
-
-   Also update `authors` and `[project.urls]` in `pyproject.toml`, and
-   `site_url` and `repo_url` in `mkdocs.yml`, which point at this repository.
-3. Replace the example requirements in `SPEC.md` with your project's, and set
-   its `Status` line as appropriate to `alpha`, `beta`, `candidate`, or
-   `release`.
-4. Adjust `STYLE.md` if your project uses different conventions.
-5. To publish documentation, set **Settings → Pages → Source** to
+1. Click **Use this template** on GitHub to create a new repository, then
+   clone it.
+2. Set up the environment and run the checks, as described in
+   [Getting started](#getting-started).
+3. To publish documentation, set **Settings → Pages → Source** to
    **GitHub Actions**.
-6. Protect `main` by importing the ruleset, as described in
+4. Protect `main` by importing the ruleset, as described in
    [Protecting `main`](#protecting-main).
-7. Under **Settings → Advanced Security** (called **Code security** on some
+5. Under **Settings → Advanced Security** (called **Code security** on some
    accounts), turn on **Dependabot alerts**, **Dependabot security updates**,
    and **Private vulnerability reporting**. `SECURITY.md` points reporters to
    the last one.
-8. Run `pixi install`, then start a Claude Code session and describe the first
-   change.
+6. Rename the example package for your project. You can ask Claude to do
+   this in your first session (see [Your first session](#your-first-session)),
+   or do it yourself:
+   1. Rename the package folder, using your package's name in place of
+      `your_package`:
+
+      ```bash
+      git mv src/example_package src/your_package
+      ```
+
+   2. Replace every remaining mention, including those in `pyproject.toml`,
+      the tests, `docs/`, `mkdocs.yml`, and `SPEC.md`. This lists them:
+
+      ```bash
+      git grep -n example_package -- ':!pixi.lock'
+      ```
+
+   3. Replace the links to this template's repository, such as the badges
+      and URLs in `README.md`, `mkdocs.yml`, and `[project.urls]` in
+      `pyproject.toml`. This lists them:
+
+      ```bash
+      git grep -n jarq6c
+      ```
+
+      Also set `authors` in `pyproject.toml`.
+   4. Update `pixi.lock` for the new name, then run the checks. Commit
+      `pixi.lock` with the rename. Skipping this step makes CI fail, because
+      CI only installs from an up-to-date lock file.
+
+      ```bash
+      pixi install
+      ```
+
+      ```bash
+      pixi run check
+      ```
+
+   5. Rewrite the top of this README to describe your project. Keep the
+      sections you still find useful.
+7. Replace the example requirements in `SPEC.md` with your project's, and set
+   its `Status` line as appropriate to `alpha`, `beta`, `candidate`, or
+   `release`.
+8. Adjust `STYLE.md` if your project uses different conventions.
+
+## Your first session
+
+**Connect Claude to GitHub.** Claude proposes work as GitHub issues and pull
+requests, so it needs access to your repository:
+
+- In Claude Code on your computer, install the
+  [GitHub CLI](https://cli.github.com) and sign in:
+
+  ```bash
+  gh auth login
+  ```
+
+- In Claude Code on the web, connect GitHub in the Claude app when you start
+  a session.
+
+**What to expect.**
+
+- Claude asks before every shell command and every file edit. Read each
+  command before approving it. See [Claude Code settings](#claude-code-settings)
+  for how to stop prompts for commands you trust.
+- If `HANDOFF.md` exists, Claude tells you when it was last modified. There is
+  none in a new repository.
+- Claude does not start work right away. It first proposes the change as a
+  GitHub issue and stops. Comment on the issue to approve it or ask for
+  changes, then tell Claude. After the work, it opens a pull request and stops
+  again for your review.
+
+**A first prompt.** Renaming the example package is a good first task: every
+new project needs it, and it walks through the whole workflow, from issue to
+merged pull request. For example:
+
+> Rename `example_package` to `flow_metrics`, following the rename steps in
+> README.md.
+
+After that, start on your own project:
+
+> Help me write the first requirement in SPEC.md. The package should …
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `pixi: command not found` after installing pixi | Open a new terminal. If it is still not found, add `~/.pixi/bin` to `PATH` in your shell profile, such as `~/.bashrc`. |
+| CI fails with `lock file not up-to-date with the workspace` | `pyproject.toml` changed without updating `pixi.lock`, often after a rename. Run `pixi install`, commit `pixi.lock`, and push. |
+| The documentation site returns 404 | Set **Settings → Pages → Source** to **GitHub Actions**, then wait for the Docs workflow on `main` to finish. |
+| A hook error or timeout after Claude's first edit | The format hook may be installing the environment, which can take longer than the hook's 60-second limit. Run `pixi install` before starting Claude. |
+| Claude cannot open issues or pull requests | Connect Claude to GitHub (see [Your first session](#your-first-session)). |
+| `HANDOFF.md` is missing in a Claude Code on the web session | Each new session starts from a fresh copy of the repository. Tell Claude which issue or pull request to pick up. |
 
 ## Protecting `main`
 
